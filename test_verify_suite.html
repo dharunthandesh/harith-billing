@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Verification: Word DOC Export and Continuous Numbering</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { font-family: sans-serif; padding: 20px; background: #f8fafc; }
+    .test-box { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    .pass { color: #15803d; font-weight: bold; margin: 4px 0; }
+    .fail { color: #b91c1c; font-weight: bold; margin: 4px 0; }
+    .info { color: #334155; margin: 4px 0; }
+    pre { background: #f1f5f9; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Harith Automation: Continuous Sequence &amp; Word DOC Export Verification</h1>
+  <div class="test-box">
+    <h3>Test Execution Logs</h3>
+    <div id="results">Running tests...</div>
+  </div>
+
+  <div id="quotationDocumentSheet" style="display:none;"></div>
+  <div id="cartDrawer" style="display:none;"></div>
+  <div id="toastMsg" style="display:none;"></div>
+
+  <script src="products.js"></script>
+  <script src="harith_logo_base64.js"></script>
+  <script src="app.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      const resultsDiv = document.getElementById('results');
+      resultsDiv.innerHTML = '';
+      function log(msg, status = 'info') {
+        const p = document.createElement('p');
+        p.className = status;
+        p.innerHTML = msg;
+        resultsDiv.appendChild(p);
+      }
+
+      try {
+        log('<b>--- TEST 1: Initial Sequential Quotation Number ---</b>');
+        localStorage.clear();
+        // re-initialize default
+        const initialRef = window.HarithApp.state.quoteMeta.quoteRef;
+        log('Initial Quote Ref: ' + initialRef);
+        if (initialRef === 'HGPC/2026-27/001') {
+          log('✓ PASS: Initial quote starts at HGPC/2026-27/001', 'pass');
+        } else {
+          log('✕ FAIL: Expected HGPC/2026-27/001, got ' + initialRef, 'fail');
+        }
+
+        log('<b>--- TEST 2: Advancing Sequence via advanceToNextQuoteRef ---</b>');
+        window.HarithApp.advanceToNextQuoteRef();
+        const secondRef = window.HarithApp.state.quoteMeta.quoteRef;
+        log('Second Quote Ref: ' + secondRef);
+        if (secondRef === 'HGPC/2026-27/002') {
+          log('✓ PASS: Advanced continuously to HGPC/2026-27/002', 'pass');
+        } else {
+          log('✕ FAIL: Expected HGPC/2026-27/002, got ' + secondRef, 'fail');
+        }
+
+        log('<b>--- TEST 3: User Manual Ref Change & Subsequent Auto-Increment ---</b>');
+        // Simulate user typing HGPC/2026-27/025
+        window.HarithApp.state.quoteMeta.quoteRef = 'HGPC/2026-27/025';
+        localStorage.setItem('harith_quote_counter', '25');
+        log('Set manual ref to 025');
+
+        // Now start a new quotation
+        window.HarithApp.startNewQuotation(false);
+        const newRef = window.HarithApp.state.quoteMeta.quoteRef;
+        log('New Quote Ref after 025: ' + newRef);
+        if (newRef === 'HGPC/2026-27/026') {
+          log('✓ PASS: Next quotation continued sequentially at HGPC/2026-27/026', 'pass');
+        } else {
+          log('✕ FAIL: Expected HGPC/2026-27/026, got ' + newRef, 'fail');
+        }
+
+        log('<b>--- TEST 4: Word Document Export Generation ---</b>');
+        // Add items to cart
+        window.HarithApp.state.cartItems = [
+          {
+            id: 96,
+            sku: 'HGP-118',
+            name: 'FLYCO 20% EC (Propoxur)',
+            brand: 'A SAJ AGRICARE',
+            category: 'Pest Control Chemicals',
+            image: null,
+            specification: 'Propoxur 20% EC public health insecticide.',
+            price: 380,
+            quantity: 5,
+            gstRate: 18
+          },
+          {
+            id: 198,
+            sku: 'HGP-229',
+            name: 'Aspee Stainless Steel Sprayer',
+            brand: 'ASPEE',
+            category: 'Equipment & Machinery',
+            image: 'product_images/HGP-229.png',
+            specification: 'Stainless Steel manual compression sprayer.',
+            price: 3850,
+            quantity: 2,
+            gstRate: 18
+          },
+          {
+            id: 192,
+            sku: 'HGP-220',
+            name: 'Linnea® LED Warrior-27',
+            brand: 'FLYCATCHERS',
+            category: 'Equipment & Machinery',
+            image: 'product_images/fly_linnea__led_warrior_27.png',
+            specification: 'Dim: 495 X 100 X 315 mm | Lamp: 3 nos UVA LED',
+            bulletSpecs: [
+              'No of UVA LED Lamps : 3 nos',
+              'UVA Life Span : 3 year ( approx 25000 hours)',
+              'Dimension (LBH) : 495 X 100 X 315 mm',
+              'Coverage Area : 1200 sft'
+            ],
+            price: 4800,
+            quantity: 1,
+            gstRate: 18
+          }
+        ];
+
+        // Intercept Blob creation to verify Word DOC payload
+        let capturedBlob = null;
+        let capturedFilename = '';
+        const originalCreateObjectURL = URL.createObjectURL;
+        URL.createObjectURL = function(blob) {
+          capturedBlob = blob;
+          return originalCreateObjectURL.call(URL, blob);
+        };
+
+        const originalAppendChild = document.body.appendChild;
+        document.body.appendChild = function(node) {
+          if (node.tagName === 'A' && node.download) {
+            capturedFilename = node.download;
+          }
+          return originalAppendChild.call(document.body, node);
+        };
+
+        await window.HarithApp.exportToWordDoc();
+
+        if (capturedBlob && capturedFilename) {
+          log('Captured Blob MIME: ' + capturedBlob.type);
+          log('Captured Filename: ' + capturedFilename);
+          const reader = new FileReader();
+          reader.onload = function() {
+            const text = reader.result;
+            const hasMSO = text.includes('schemas-microsoft-com:office:word');
+            const hasLetterhead = text.includes('Harith Garden and Pest Clinic');
+            const hasBank = text.includes('Indian Overseas Bank');
+            const hasGrandTotal = text.includes('Grand Total');
+            const hasFlycatcher = text.includes('Linnea® LED Warrior-27');
+            const hasAspee = text.includes('Aspee Stainless Steel Sprayer');
+            const hasChemical = text.includes('FLYCO 20% EC');
+            const hasLogo = text.includes('data:image/png;base64');
+
+            log('Check MSO Namespace: ' + (hasMSO ? '✓' : '✕'));
+            log('Check Letterhead: ' + (hasLetterhead ? '✓' : '✕'));
+            log('Check Bank Details: ' + (hasBank ? '✓' : '✕'));
+            log('Check Grand Total: ' + (hasGrandTotal ? '✓' : '✕'));
+            log('Check Flycatcher specs: ' + (hasFlycatcher ? '✓' : '✕'));
+            log('Check Base64 Logo: ' + (hasLogo ? '✓' : '✕'));
+
+            if (hasMSO && hasLetterhead && hasBank && hasGrandTotal && hasFlycatcher && hasLogo) {
+              log('✓ PASS: Word DOC contains MSO XML, Letterhead, Base64 Logo, Bank Details, Products, and Grand Total', 'pass');
+            } else {
+              log('✕ FAIL: Missing expected Word elements in payload', 'fail');
+            }
+
+            window.__TEST_RESULTS__ = {
+              success: hasMSO && hasLetterhead && hasBank && hasGrandTotal,
+              filename: capturedFilename,
+              blobSize: capturedBlob.size,
+              docSnippet: text.substring(0, 300)
+            };
+
+            const pre = document.createElement('pre');
+            pre.textContent = text.substring(0, 800) + '...';
+            resultsDiv.appendChild(pre);
+          };
+          reader.readAsText(capturedBlob);
+        } else {
+          log('✕ FAIL: exportToWordDoc did not trigger download', 'fail');
+          window.__TEST_RESULTS__ = { success: false, error: 'No blob captured' };
+        }
+      } catch (err) {
+        log('✕ ERROR: ' + err.message, 'fail');
+        window.__TEST_RESULTS__ = { success: false, error: err.message };
+      }
+    });
+  </script>
+</body>
+</html>

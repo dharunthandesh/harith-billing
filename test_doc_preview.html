@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Quotation Preview with Word DOC Export and Continuous Ref</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: #f1f5f9; padding: 20px 0; }
+    #quoteModal { display: flex !important; position: static !important; background: transparent; padding: 0; }
+    .quote-modal-card { width: 920px; max-width: 100%; margin: 0 auto; box-shadow: 0 10px 25px rgba(0,0,0,0.12); border-radius: 8px; overflow: visible; background: white; }
+    .quote-modal-topbar { position: static !important; }
+  </style>
+</head>
+<body>
+  <div class="modal-overlay" id="quoteModal">
+    <div class="quote-modal-card">
+      <div class="quote-modal-topbar no-print">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <button type="button" class="btn btn-outline" id="backToCartBtn" style="padding:0.35rem 0.65rem; font-size:0.75rem;">
+            ← Back to Cart
+          </button>
+          <strong style="font-size:0.85rem;">Official Harith Quotation Preview</strong>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.4rem;">
+          <button type="button" class="btn btn-outline" id="toggleEditDetailsBtn" style="padding:0.35rem 0.65rem; font-size:0.75rem;">
+            ✏️ Edit Bill Details
+          </button>
+          <button type="button" class="btn btn-outline" id="quoteSaveDraftBtn" style="padding:0.35rem 0.65rem; font-size:0.75rem;">
+            💾 Save Draft
+          </button>
+          <button type="button" class="btn btn-outline" id="copyWhatsAppBtn" style="padding:0.35rem 0.65rem; font-size:0.75rem;">
+            📋 Copy WhatsApp
+          </button>
+          <button type="button" class="btn btn-outline" id="exportCsvBtn" style="padding:0.35rem 0.65rem; font-size:0.75rem;">
+            📊 Export CSV
+          </button>
+          <button type="button" class="btn btn-outline" id="exportDocBtn" style="padding:0.35rem 0.65rem; font-size:0.75rem; background:#eff6ff; border-color:#93c5fd; color:#1d4ed8; font-weight:700;" title="Export quotation as editable Word document (.doc)">
+            📄 Export Word (DOC)
+          </button>
+          <button type="button" class="btn btn-success" id="printQuoteBtn" style="padding:0.35rem 0.75rem; font-size:0.75rem; font-weight:800;">
+            🖨️ Print / Save PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="quote-document-sheet" id="quotationDocumentSheet"></div>
+    </div>
+  </div>
+
+  <div id="cartDrawer" style="display:none;"></div>
+  <div id="cartDrawerOverlay" style="display:none;"></div>
+  <div id="draftsModal" style="display:none;"><div id="draftsListContainer"></div></div>
+
+  <script src="products.js"></script>
+  <script src="harith_logo_base64.js"></script>
+  <script>
+    const sampleCart = [
+      {
+        id: 96,
+        sku: "HGP-118",
+        name: "FLYCO 20% EC (Propoxur)",
+        brand: "A SAJ AGRICARE",
+        category: "Pest Control Chemicals",
+        image: null,
+        specification: "Propoxur 20% EC public health insecticide.",
+        subtitle: "Public Health Insecticide",
+        hsn: "38089190",
+        price: 380.00,
+        quantity: 5,
+        gstRate: 18
+      },
+      {
+        id: 198,
+        sku: "HGP-229",
+        name: "Aspee Stainless Steel Sprayer",
+        brand: "ASPEE",
+        category: "Equipment & Machinery",
+        image: "product_images/HGP-229.png",
+        specification: "Stainless Steel manual compression sprayer with brass lance and discharge nozzle.",
+        subtitle: "Professional Stainless Steel Compression Sprayer",
+        hsn: "84244100",
+        price: 3850.00,
+        quantity: 2,
+        gstRate: 18
+      },
+      {
+        id: 192,
+        sku: "HGP-220",
+        name: "Linnea® LED Warrior-27",
+        brand: "FLYCATCHERS",
+        category: "Equipment & Machinery",
+        image: "product_images/fly_linnea__led_warrior_27.png",
+        specification: "Dim: 495 X 100 X 315 mm | Lamp: 3 nos UVA LED | Power: 220V, 50 Hz",
+        subtitle: "LED Fly Catcher Machine (Glue board based)",
+        bulletSpecs: [
+          "No of UVA LED Lamps : 3 nos",
+          "UVA Life Span : 3 year ( approx 25000 hours)",
+          "Dimension (LBH) : 495 X 100 X 315 mm",
+          "Outer Body : Galvanized iron (GI) with powder coated finish",
+          "Coverage Area : 1200 sft",
+          "Installation : Wall mounted",
+          "Warranty : One year warranty against manufacturing defects."
+        ],
+        hsn: "85167920",
+        price: 4800.00,
+        quantity: 1,
+        gstRate: 18
+      }
+    ];
+
+    const sampleMeta = {
+      quoteRef: "HGPC/2026-27/003",
+      quoteDate: "19/11/2026",
+      validTill: "19/12/2026",
+      customerName: "Yogna Trading Pvt Ltd",
+      contactPerson: "AS Anandha Kumar",
+      phone: "9444904349",
+      email: "anandhakumar@yognatrading.com",
+      gstin: "33AAGCF3141A1Z3",
+      stateCode: "Tamil Nadu, Code: 33",
+      address: "3/4, Balaji Tower Bharathi Street, Kaveri Nagar,\nSaidapet, Chennai, Tamil Nadu - 600015",
+      shippingAddress: "3/4, Balaji Tower Bharathi Street, Kaveri Nagar,\nSaidapet, Chennai, Tamil Nadu - 600015",
+      subject: "Quotation for Insect Light Traps & Spraying Equipment",
+      workScope: "Product Supply / Supply and Installation",
+      paymentTerms: "100% advance against Proforma Invoice",
+      deliveryTerms: "Free delivery within Chennai",
+      signatoryName: "Authorized Signatory",
+      signatoryRole: "Technical Operations Manager"
+    };
+
+    localStorage.setItem("harith_vanilla_cart", JSON.stringify(sampleCart));
+    localStorage.setItem("harith_vanilla_quote_meta", JSON.stringify(sampleMeta));
+  </script>
+  <script src="app.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      if (window.HarithApp) {
+        window.HarithApp.renderQuotationDocument();
+      }
+    });
+  </script>
+</body>
+</html>

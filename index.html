@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harith Garden &amp; Pest Clinic — Wholesale Catalog &amp; Quotation Engine</title>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Main Top Brand Header -->
+  <header class="main-header no-print">
+    <div class="container header-flex">
+      <a href="#" class="brand-brandmark" id="brandHomeLink" title="Harith Garden &amp; Pest Clinic">
+        <div class="brand-badge-card">
+          <img src="harith_emblem_circle.png" alt="Harith Garden &amp; Pest Clinic" class="brand-circle-img" />
+        </div>
+        <div class="brand-name-group">
+          <span class="brand-heading">Harith Garden &amp; Pest Clinic</span>
+          <span class="brand-subheading">Wholesale Catalog &amp; Proforma Invoice</span>
+        </div>
+      </a>
+
+      <div class="header-actions-group">
+        <button type="button" class="btn btn-outline-forest" id="headerNewQuoteBtn" title="Start a new invoice with next sequential number">
+          New Invoice
+        </button>
+        <button type="button" class="btn btn-outline-forest" id="headerSaveDraftBtn" title="Save current invoice as draft">
+          Save Draft
+        </button>
+        <button type="button" class="btn btn-outline-forest" id="headerDraftsBtn" title="View saved drafts">
+          Drafts <span class="pill-count" id="headerDraftsCount">0</span>
+        </button>
+        <button type="button" class="btn btn-outline-forest" id="headerGenerateQuoteBtn" title="Preview Proforma Invoice">
+          Preview Invoice
+        </button>
+        <button type="button" class="btn btn-primary" id="headerCartBtn" title="Open Invoice Cart">
+          Cart <span class="btn-cart-badge" id="headerCartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Unified Sticky Navigation & Filter Bar -->
+  <div class="sticky-chrome no-print">
+    <nav class="dark-navbar">
+      <div class="container dark-navbar-flex">
+        <div class="dark-nav-links" id="categoryPills">
+          <!-- Injected dynamically via app.js -->
+        </div>
+
+        <div class="dark-nav-right">
+          <div class="dark-search-wrap">
+            <svg class="dark-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input
+              type="text"
+              id="searchInput"
+              class="dark-search-input"
+              placeholder="Search products, brands, SKU..."
+            />
+            <button type="button" id="clearSearchBtn" class="clear-search-btn" title="Clear search">✕</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="filter-bar">
+      <div class="container">
+        <div class="filter-controls-row">
+          <div class="view-controls">
+            <div class="group-toggle-wrap">
+              <button type="button" class="group-btn active" data-group="brand" title="Group by Brand">Brand-wise</button>
+              <button type="button" class="group-btn" data-group="category" title="Group by Category">Category-wise</button>
+              <button type="button" class="group-btn" data-group="none" title="Flat list">Flat View</button>
+            </div>
+
+            <button type="button" class="btn btn-outline btn-xs" id="selectAllVisibleBtn">
+              Select Visible
+            </button>
+
+            <button type="button" class="btn btn-outline btn-xs" id="resetFiltersBtn" style="color:#be123c;" title="Clear all selected products and reset filters">
+              Reset
+            </button>
+          </div>
+
+          <div class="showing-counter">
+            Showing <strong id="showingCount">275</strong> products
+          </div>
+        </div>
+
+        <div class="brand-pills-row" id="brandPills">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Catalog Content -->
+  <main class="main-catalog-area no-print">
+    <div class="container" id="catalogContainer">
+      <!-- Dynamic Brand-Wise / Category Tables rendered here -->
+    </div>
+  </main>
+
+  <!-- Sticky Bottom Cart Bar -->
+  <div class="bottom-sticky-cart no-print" id="bottomStickyCart" style="display:none;">
+    <div class="cart-summary-left">
+      <div class="cart-icon-box" id="stickyCartCount">0</div>
+      <div>
+        <div style="font-size:0.72rem; color:var(--slate-300);" id="stickyItemCount">0 products selected</div>
+        <div style="font-size:0.95rem; font-weight:800;">
+          <span id="stickySubtotal">₹0.00</span>
+          <span style="font-size:0.7rem; color:#4ade80; font-weight:500;">Taxable Subtotal</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:0.5rem;">
+      <button type="button" class="btn btn-outline" id="stickyEditCartBtn" style="background:rgba(255,255,255,0.1); color:white; border-color:rgba(255,255,255,0.2); font-size:0.78rem;">
+        Edit Cart &amp; Prices
+      </button>
+      <button type="button" class="btn btn-success" id="stickyGenerateQuoteBtn" style="font-size:0.78rem;">
+        Preview Proforma Invoice
+      </button>
+    </div>
+  </div>
+
+  <!-- Cart Slide-Over Drawer -->
+  <div class="modal-overlay no-print" id="cartDrawerOverlay"></div>
+  <aside class="cart-drawer no-print" id="cartDrawer">
+    <div class="drawer-header">
+      <div>
+        <h3 style="font-size:1.05rem; font-weight:800;">Proforma Invoice Builder</h3>
+        <p style="font-size:0.72rem; color:#bbf7d0; margin-top:2px;">Configure rates, quantities, GST &amp; buyer details</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.35rem;">
+        <button type="button" id="drawerNewQuoteBtn" class="btn btn-xs" style="background:rgba(255,255,255,0.14); color:white; border:1px solid rgba(255,255,255,0.22);" title="Start a fresh invoice">
+          New
+        </button>
+        <button type="button" id="drawerSaveDraftBtn" class="btn btn-xs" style="background:rgba(255,255,255,0.14); color:white; border:1px solid rgba(255,255,255,0.22);" title="Save current invoice as draft">
+          Save
+        </button>
+        <button type="button" id="clearCartBtn" class="btn btn-danger btn-xs" title="Remove all items from cart">
+          Clear
+        </button>
+        <button type="button" id="closeCartDrawerBtn" style="background:none; border:none; color:white; font-size:1.35rem; cursor:pointer; margin-left:4px; line-height:1;" title="Close drawer">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div class="drawer-content">
+      <!-- 1. Selected Products List -->
+      <div style="margin-bottom:1.1rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+          <span class="drawer-section-title">Selected Products</span>
+          <span style="font-size:0.7rem; color:var(--slate-400);">Edit rate, qty, GST &amp; unit freely</span>
+        </div>
+        <div id="drawerCartList">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+
+      <!-- 2. Customer & Proforma Invoice Settings -->
+      <div class="cart-client-box">
+        <div class="drawer-section-title" style="margin-bottom:0.6rem;">Invoice &amp; Buyer Details</div>
+        
+        <div class="client-form-grid">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label class="input-label">Invoice No.</label>
+              <button type="button" id="nextQuoteRefBtn" class="btn-inline-link" title="Advance to next sequential number">Next #</button>
+            </div>
+            <input type="text" id="input_quoteRef" class="form-control" placeholder="HGPC26-27/2719" />
+          </div>
+          <div>
+            <label class="input-label">Dated</label>
+            <input type="date" id="input_quoteDate" class="form-control" />
+          </div>
+          <div class="grid-col-full">
+            <label class="input-label">Buyer (Bill to) Company Name *</label>
+            <input type="text" id="input_customerName" class="form-control" placeholder="SS HYDERABAD BIRYANI PRIVATE LIMITED" />
+          </div>
+          <div>
+            <label class="input-label">GSTIN / UIN</label>
+            <input type="text" id="input_gstin" class="form-control" placeholder="33AAOCS1949M1ZS" style="text-transform:uppercase;" />
+          </div>
+          <div>
+            <label class="input-label">State Name &amp; Code</label>
+            <input type="text" id="input_stateCode" class="form-control" placeholder="Tamil Nadu, Code : 33" />
+          </div>
+          <div>
+            <label class="input-label">Contact Person</label>
+            <input type="text" id="input_contactPerson" class="form-control" placeholder="Yosuf" />
+          </div>
+          <div>
+            <label class="input-label">Contact Phone</label>
+            <input type="text" id="input_phone" class="form-control" placeholder="9840774477" />
+          </div>
+          <div class="grid-col-full">
+            <label class="input-label">Buyer (Bill to) Address</label>
+            <textarea id="input_address" class="form-control" rows="2" placeholder="35, AMMAN KOIL STREET,&#10;BROADWAY, Chennai, Tamil Nadu, 600001"></textarea>
+          </div>
+          <div>
+            <label class="input-label">Buyer's Order No.</label>
+            <input type="text" id="input_buyerOrderNo" class="form-control" placeholder="Mr.Senthil" />
+          </div>
+          <div>
+            <label class="input-label">Order Dated</label>
+            <input type="date" id="input_buyerOrderDate" class="form-control" />
+          </div>
+        </div>
+
+        <!-- Collapsible Optional Shipping & Dispatch Fields -->
+        <details class="optional-fields-accordion">
+          <summary>Shipping, Payment &amp; Dispatch Details (Optional)</summary>
+          <div class="client-form-grid" style="margin-top:0.65rem;">
+            <div class="grid-col-full">
+              <label class="input-label">Consignee (Ship to) Name (if different)</label>
+              <input type="text" id="input_consigneeName" class="form-control" placeholder="Same as Buyer" />
+            </div>
+            <div class="grid-col-full">
+              <label class="input-label">Consignee (Ship to) Address (if different)</label>
+              <textarea id="input_shippingAddress" class="form-control" rows="1" placeholder="Same as Buyer address"></textarea>
+            </div>
+            <div>
+              <label class="input-label">Mode/Terms of Payment</label>
+              <input type="text" id="input_paymentTerms" class="form-control" placeholder="" />
+            </div>
+            <div>
+              <label class="input-label">Terms of Delivery</label>
+              <input type="text" id="input_deliveryTerms" class="form-control" placeholder="" />
+            </div>
+            <div>
+              <label class="input-label">Delivery Note</label>
+              <input type="text" id="input_deliveryNote" class="form-control" placeholder="" />
+            </div>
+            <div>
+              <label class="input-label">Delivery Note Date</label>
+              <input type="text" id="input_deliveryNoteDate" class="form-control" placeholder="" />
+            </div>
+            <div>
+              <label class="input-label">Reference No. &amp; Date</label>
+              <input type="text" id="input_referenceNoDate" class="form-control" placeholder="" />
+            </div>
+            <div>
+              <label class="input-label">Other References</label>
+              <input type="text" id="input_otherReferences" class="form-control" placeholder="" />
+            </div>
+            <div>
+              <label class="input-label">Dispatch Doc No.</label>
+              <input type="text" id="input_dispatchDocNo" class="form-control" placeholder="" />
+            </div>
+            <div>
+              <label class="input-label">Dispatched through</label>
+              <input type="text" id="input_dispatchedThrough" class="form-control" placeholder="" />
+            </div>
+            <div class="grid-col-full">
+              <label class="input-label">Destination</label>
+              <input type="text" id="input_destination" class="form-control" placeholder="" />
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="drawer-footer">
+      <div style="font-size:0.75rem; color:var(--slate-600); margin-bottom:0.65rem;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+          <span>Taxable Subtotal</span>
+          <strong id="drawerSubtotal" style="color:var(--slate-900);">₹0.00</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+          <span>Total GST</span>
+          <strong id="drawerGstTotal" style="color:var(--slate-900);">₹0.00</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.95rem; font-weight:800; color:var(--primary); padding-top:5px; border-top:1px solid var(--slate-200);">
+          <span>Grand Total</span>
+          <span id="drawerGrandTotal">₹0.00</span>
+        </div>
+        <div id="drawerTotalWords" style="font-size:0.68rem; color:var(--slate-500); font-style:italic; margin-top:2px;">
+          INR Zero Only
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 2fr; gap:0.5rem;">
+        <button type="button" class="btn btn-outline" id="drawerSaveDraftFooterBtn" style="justify-content:center; padding:0.65rem; font-size:0.8rem;">
+          Save Draft
+        </button>
+        <button type="button" class="btn btn-primary" id="drawerGenerateQuoteBtn" style="justify-content:center; padding:0.65rem; font-size:0.85rem;">
+          Preview Proforma Invoice
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Proforma Invoice Modal & Printable View -->
+  <div class="modal-overlay" id="quoteModal">
+    <div class="quote-modal-card">
+      <!-- Modal Action Bar (Hidden on print) -->
+      <div class="quote-modal-topbar no-print">
+        <div style="display:flex; align-items:center; gap:0.6rem;">
+          <button type="button" class="btn btn-xs" id="backToCartBtn" style="background:rgba(255,255,255,0.1); color:white; border:1px solid rgba(255,255,255,0.2);">
+            ← Back to Cart
+          </button>
+          <strong style="font-size:0.85rem; font-weight:700;">Proforma Invoice</strong>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-xs" id="toggleEditDetailsBtn" style="background:rgba(255,255,255,0.1); color:white; border:1px solid rgba(255,255,255,0.2);">
+            Edit Details
+          </button>
+          <button type="button" class="btn btn-xs" id="quoteSaveDraftBtn" style="background:rgba(255,255,255,0.1); color:white; border:1px solid rgba(255,255,255,0.2);">
+            Save Draft
+          </button>
+          <button type="button" class="btn btn-xs" id="copyWhatsAppBtn" style="background:rgba(255,255,255,0.1); color:white; border:1px solid rgba(255,255,255,0.2);">
+            Copy WhatsApp
+          </button>
+          <button type="button" class="btn btn-xs" id="exportCsvBtn" style="background:rgba(255,255,255,0.1); color:white; border:1px solid rgba(255,255,255,0.2);">
+            Export CSV
+          </button>
+          <button type="button" class="btn btn-xs" id="exportDocBtn" style="background:rgba(255,255,255,0.1); color:white; border:1px solid rgba(255,255,255,0.2);" title="Export as Word document (.doc)">
+            Export Word
+          </button>
+          <button type="button" class="btn btn-success btn-xs" id="printQuoteBtn" style="font-weight:700;">
+            Print / Save PDF
+          </button>
+          <button type="button" id="closeQuoteModalBtn" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer; margin-left:4px; line-height:1;">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Details Edit Drawer inside Modal -->
+      <div class="quote-edit-drawer no-print" id="quoteEditDrawer" style="display:none;">
+        <div style="padding:1rem 1.5rem; background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+            <h4 style="font-size:0.85rem; font-weight:800; color:var(--slate-800);">Edit Proforma Invoice Details</h4>
+            <button type="button" id="closeEditDetailsBtn" style="background:none; border:none; font-size:0.8rem; color:var(--slate-500); cursor:pointer;">✕ Close</button>
+          </div>
+          <div class="client-form-grid">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label class="input-label">Invoice No.</label>
+                <button type="button" id="modal_nextQuoteRefBtn" class="btn-inline-link" title="Advance to next sequential number">Next #</button>
+              </div>
+              <input type="text" id="modal_quoteRef" class="form-control" />
+            </div>
+            <div>
+              <label class="input-label">Dated</label>
+              <input type="date" id="modal_quoteDate" class="form-control" />
+            </div>
+            <div>
+              <label class="input-label">Buyer (Bill to) Name</label>
+              <input type="text" id="modal_customerName" class="form-control" />
+            </div>
+            <div>
+              <label class="input-label">Buyer GSTIN / UIN</label>
+              <input type="text" id="modal_gstin" class="form-control" />
+            </div>
+            <div>
+              <label class="input-label">State Name &amp; Code</label>
+              <input type="text" id="modal_stateCode" class="form-control" />
+            </div>
+            <div>
+              <label class="input-label">Contact Person</label>
+              <input type="text" id="modal_contactPerson" class="form-control" />
+            </div>
+            <div>
+              <label class="input-label">Contact Phone</label>
+              <input type="text" id="modal_phone" class="form-control" />
+            </div>
+            <div>
+              <label class="input-label">Buyer's Order No.</label>
+              <input type="text" id="modal_buyerOrderNo" class="form-control" />
+            </div>
+            <div>
+              <label class="input-label">Order Dated</label>
+              <input type="date" id="modal_buyerOrderDate" class="form-control" />
+            </div>
+            <div class="grid-col-full">
+              <label class="input-label">Buyer (Bill to) Address</label>
+              <textarea id="modal_address" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+
+          <details class="optional-fields-accordion">
+            <summary>Shipping, Payment &amp; Dispatch Details (Optional)</summary>
+            <div class="client-form-grid" style="margin-top:0.65rem;">
+              <div>
+                <label class="input-label">Consignee (Ship to) Name</label>
+                <input type="text" id="modal_consigneeName" class="form-control" placeholder="Same as Buyer" />
+              </div>
+              <div>
+                <label class="input-label">Mode/Terms of Payment</label>
+                <input type="text" id="modal_paymentTerms" class="form-control" />
+              </div>
+              <div class="grid-col-full">
+                <label class="input-label">Consignee (Ship to) Address (if different)</label>
+                <textarea id="modal_shippingAddress" class="form-control" rows="1"></textarea>
+              </div>
+              <div>
+                <label class="input-label">Terms of Delivery</label>
+                <input type="text" id="modal_deliveryTerms" class="form-control" />
+              </div>
+              <div>
+                <label class="input-label">Delivery Note</label>
+                <input type="text" id="modal_deliveryNote" class="form-control" />
+              </div>
+              <div>
+                <label class="input-label">Delivery Note Date</label>
+                <input type="text" id="modal_deliveryNoteDate" class="form-control" />
+              </div>
+              <div>
+                <label class="input-label">Reference No. &amp; Date</label>
+                <input type="text" id="modal_referenceNoDate" class="form-control" />
+              </div>
+              <div>
+                <label class="input-label">Other References</label>
+                <input type="text" id="modal_otherReferences" class="form-control" />
+              </div>
+              <div>
+                <label class="input-label">Dispatch Doc No.</label>
+                <input type="text" id="modal_dispatchDocNo" class="form-control" />
+              </div>
+              <div>
+                <label class="input-label">Dispatched through</label>
+                <input type="text" id="modal_dispatchedThrough" class="form-control" />
+              </div>
+              <div class="grid-col-full">
+                <label class="input-label">Destination</label>
+                <input type="text" id="modal_destination" class="form-control" />
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Printable Official Document Sheet (Formatted EXACTLY as Tally Proforma Invoice template.pdf) -->
+      <div class="quote-document-sheet" id="quotationDocumentSheet">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Drafts & Quotations Manager Modal -->
+  <div class="modal-overlay no-print" id="draftsModal">
+    <div class="drafts-modal-card">
+      <div style="padding:1rem 1.25rem; background:var(--slate-900); color:white; display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span style="font-size:1.1rem;">📂</span>
+          <h3 style="font-size:1.05rem; font-weight:800;">Saved Quotations &amp; Drafts</h3>
+        </div>
+        <button type="button" id="closeDraftsModalBtn" style="background:none; border:none; color:white; font-size:1.4rem; cursor:pointer;">✕</button>
+      </div>
+
+      <div style="padding:1.25rem; overflow-y:auto; flex:1;">
+        <div id="draftsListContainer">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+
+      <div style="padding:0.85rem 1.25rem; background:var(--slate-50); border-top:1px solid var(--slate-200); display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:0.75rem; color:var(--slate-500);">Drafts are saved locally in your browser storage</span>
+        <button type="button" class="btn btn-primary" id="startFreshQuoteFromDraftsBtn" style="font-size:0.75rem;">
+          ➕ Start Fresh Quotation
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Detail Modal -->
+  <div class="modal-overlay no-print" id="productDetailModal">
+    <div class="detail-modal-card" id="productDetailBody">
+      <!-- Injected via JS -->
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div class="modal-overlay no-print" id="imageLightboxModal">
+    <div class="lightbox-card">
+      <div style="padding:0.75rem 1rem; background:var(--slate-900); color:white; display:flex; justify-content:space-between; align-items:center;">
+        <span id="lightboxCaption" style="font-size:0.85rem; font-weight:700;">Product Image</span>
+        <button type="button" id="closeLightboxBtn" style="background:none; border:none; color:white; font-size:1.4rem; cursor:pointer;">✕</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" src="" alt="Enlarged preview" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-msg no-print" id="toastMsg">✓ Action successful</div>
+
+  <!-- Scripts: 1. Dataset, 2. Pre-embedded Logos & Thumbnails, 3. Vanilla JS Engine -->
+  <script src="products.js"></script>
+  <script src="harith_logo_base64.js"></script>
+  <script src="product_images_base64.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
